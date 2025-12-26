@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube to MP3 Converter</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff416c, #ff4b2b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: #a0a0c0;
+            margin-bottom: 20px;
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .url-input-container {
+            display: flex;
+            gap: 15px;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 18px 20px;
+            border-radius: 12px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: #ff416c;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(255, 65, 108, 0.2);
+        }
+
+        .btn {
+            padding: 18px 30px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #ff416c, #ff4b2b);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 65, 108, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .video-preview {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .video-preview.active {
+            display: block;
+        }
+
+        .preview-content {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .thumbnail {
+            width: 180px;
+            height: 120px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #333;
+        }
+
+        .video-info {
+            flex: 1;
+        }
+
+        .video-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .video-details {
+            color: #a0a0c0;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+
+        .format-options {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 15px;
+        }
+
+        .options-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .quality-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .quality-option {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .quality-option:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .quality-option.active {
+            background: rgba(255, 65, 108, 0.2);
+            border-color: #ff416c;
+            color: #ff6b8b;
+        }
+
+        .download-section {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            height: 15px;
+            margin: 25px 0;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            color: #a0a0c0;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .instructions h3 {
+            color: #ff6b8b;
+            margin-bottom: 15px;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+            line-height: 1.6;
+            color: #b0b0d0;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a0a0c0;
+            font-size: 0.9rem;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .url-input-container {
+                flex-direction: column;
+            }
+            
+            .preview-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-music"></i> YT to MP3 Converter</h1>
+            <p class="tagline">Download YouTube videos as high-quality MP3 audio files</p>
+        </header>
+
+        <main>
+            <div class="main-card">
+                <div class="input-section">
+                    <div class="url-input-container">
+                        <input type="text" id="urlInput" class="url-input" placeholder="Paste YouTube video URL here (e.g., https://www.youtube.com/watch?v=...)" value="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+                        <button id="fetchBtn" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Fetch Video
+                        </button>
+                    </div>
+                    
+                    <button id="exampleBtn" class="btn btn-secondary">
+                        <i class="fas fa-eye"></i> Load Example Video
+                    </button>
+                </div>
+
+                <div id="videoPreview" class="video-preview">
+                    <div class="preview-content">
+                        <img id="thumbnail" src="https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg" class="thumbnail" alt="Video Thumbnail">
+                        <div class="video-info">
+                            <h3 id="videoTitle" class="video-title">Example: Never Gonna Give You Up - Rick Astley</h3>
+                            <div id="videoDetails" class="video-details">Duration: 3:32 | Channel: Rick Astley</div>
+                            <div class="video-details">This is a demo. In a real application, video info would be fetched from YouTube.</div>
+                        </div>
+                    </div>
+
+                    <div class="format-options">
+                        <h3 class="options-title">Select Audio Quality</h3>
+                        <div class="quality-options">
+                            <div class="quality-option active" data-quality="high">
+                                <i class="fas fa-file-audio"></i> High Quality (320 kbps)
+                            </div>
+                            <div class="quality-option" data-quality="medium">
+                                <i class="fas fa-file-audio"></i> Medium Quality (192 kbps)
+                            </div>
+                            <div class="quality-option" data-quality="low">
+                                <i class="fas fa-file-audio"></i> Standard Quality (128 kbps)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="download-section">
+                        <button id="downloadBtn" class="btn btn-primary" style="padding: 20px 40px; font-size: 1.1rem;">
+                            <i class="fas fa-download"></i> Download MP3
+                        </button>
+                        
+                        <div class="progress-container" id="progressContainer">
+                            <div class="progress-bar" id="progressBar"></div>
+                        </div>
+                        <div class="progress-text" id="progressText"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> How to use this converter:</h3>
+                <ol>
+                    <li>Copy the URL of the YouTube video you want to convert to MP3</li>
+                    <li>Paste the URL in the input field above and click "Fetch Video"</li>
+                    <li>Preview the video information and select your preferred audio quality</li>
+                    <li>Click "Download MP3" to start the conversion and download process</li>
+                    <li>Wait for the conversion to complete and save your audio file</li>
+                </ol>
+                <p style="margin-top: 15px; color: #ff6b8b; font-style: italic;">
+                    <i class="fas fa-exclamation-triangle"></i> Note: This is a frontend demonstration. Actual YouTube downloading requires server-side processing due to browser security restrictions.
+                </p>
+            </div>
+        </main>
+
+        <footer>
+            <p>YT to MP3 Converter &copy; 2023 | For educational purposes only</p>
+            <p>Respect copyright laws and only download content you have permission to use.</p>
+        </footer>
+    </div>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i> <span id="notificationText">MP3 downloaded successfully!</span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const urlInput = document.getElementById('urlInput');
+            const fetchBtn = document.getElementById('fetchBtn');
+            const exampleBtn = document.getElementById('exampleBtn');
+            const videoPreview = document.getElementById('videoPreview');
+            const thumbnail = document.getElementById('thumbnail');
+            const videoTitle = document.getElementById('videoTitle');
+            const videoDetails = document.getElementById('videoDetails');
+            const qualityOptions = document.querySelectorAll('.quality-option');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            // Example video data
+            const exampleVideos = [
+                {
+                    url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                    title: "Never Gonna Give You Up - Rick Astley",
+                    duration: "3:32",
+                    channel: "Rick Astley",
+                    thumbnail: "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+                },
+                {
+                    url: "https://www.youtube.com/watch?v=9bZkp7q19f0",
+                    title: "Gangnam Style - PSY",
+                    duration: "4:13",
+                    channel: "PSY",
+                    thumbnail: "https://img.youtube.com/vi/9bZkp7q19f0/hqdefault.jpg"
+                },
+                {
+                    url: "https://www.youtube.com/watch?v=JGwWNGJdvx8",
+                    title: "Shape of You - Ed Sheeran",
+                    duration: "3:54",
+                    channel: "Ed Sheeran",
+                    thumbnail: "https://img.youtube.com/vi/JGwWNGJdvx8/hqdefault.jpg"
+                }
+            ];
+            
+            let currentVideo = exampleVideos[0];
+            let selectedQuality = "high";
+            let isProcessing = false;
+            
+            // Initialize with example video
+            showVideoPreview(currentVideo);
+            
+            // Event Listeners
+            fetchBtn.addEventListener('click', fetchVideoInfo);
+            exampleBtn.addEventListener('click', loadRandomExample);
+            downloadBtn.addEventListener('click', downloadMP3);
+            
+            // Enter key in input field
+            urlInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    fetchVideoInfo();
+                }
+            });
+            
+            // Quality selection
+            qualityOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    qualityOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedQuality = this.getAttribute('data-quality');
+                });
+            });
+            
+            // Fetch video information
+            function fetchVideoInfo() {
+                const url = urlInput.value.trim();
+                
+                if (!url) {
+                    showNotification("Please enter a YouTube URL", "error");
+                    return;
+                }
+                
+                // Validate YouTube URL (basic validation)
+                if (!isValidYouTubeUrl(url)) {
+                    showNotification("Please enter a valid YouTube URL", "error");
+                    return;
+                }
+                
+                // Show loading state
+                fetchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching...';
+                fetchBtn.disabled = true;
+                
+                // Simulate API call with timeout
+                setTimeout(() => {
+                    // In a real application, you would fetch video info from a backend API
+                    // For this demo, we'll simulate with example data
+                    
+                    // Extract video ID from URL
+                    const videoId = extractVideoId(url);
+                    
+                    if (videoId) {
+                        // Use example data for the demo
+                        const randomVideo = exampleVideos[Math.floor(Math.random() * exampleVideos.length)];
+                        currentVideo = {
+                            ...randomVideo,
+                            url: url
+                        };
+                        
+                        // Update thumbnail with the extracted video ID
+                        currentVideo.thumbnail = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                        
+                        showVideoPreview(currentVideo);
+                        showNotification("Video information loaded successfully", "success");
+                    } else {
+                        showNotification("Could not extract video ID from URL", "error");
+                    }
+                    
+                    // Reset button
+                    fetchBtn.innerHTML = '<i class="fas fa-search"></i> Fetch Video';
+                    fetchBtn.disabled = false;
+                }, 1500);
+            }
+            
+            // Load random example video
+            function loadRandomExample() {
+                const randomIndex = Math.floor(Math.random() * exampleVideos.length);
+                const example = exampleVideos[randomIndex];
+                
+                urlInput.value = example.url;
+                currentVideo = example;
+                
+                showVideoPreview(currentVideo);
+                showNotification("Example video loaded", "info");
+            }
+            
+            // Show video preview
+            function showVideoPreview(video) {
+                videoPreview.classList.add('active');
+                thumbnail.src = video.thumbnail;
+                videoTitle.textContent = video.title;
+                videoDetails.textContent = `Duration: ${video.duration} | Channel: ${video.channel}`;
+            }
+            
+            // Download MP3 function
+            function downloadMP3() {
+                if (isProcessing) return;
+                
+                isProcessing = true;
+                downloadBtn.disabled = true;
+                downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                
+                // Show progress container
+                progressContainer.style.display = 'block';
+                progressBar.style.width = '0%';
+                progressText.textContent = 'Preparing download...';
+                
+                // Simulate download process with progress updates
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 15;
+                    
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        
+                        // Simulate completion
+                        setTimeout(() => {
+                            progressText.textContent = 'Download ready!';
+                            
+                            // Create a fake download link
+                            const fakeDownloadLink = document.createElement('a');
+                            fakeDownloadLink.href = '#';
+                            fakeDownloadLink.download = `${currentVideo.title.replace(/\s+/g, '_')}_${selectedQuality}.mp3`;
+                            
+                            // In a real app, this would be the actual MP3 file URL
+                            // For demo, we'll show a notification instead
+                            
+                            showNotification(`MP3 (${selectedQuality} quality) download started!`, "success");
+                            
+                            // Reset UI
+                            setTimeout(() => {
+                                progressContainer.style.display = 'none';
+                                downloadBtn.disabled = false;
+                                downloadBtn.innerHTML = '<i class="fas fa-download"></i> Download MP3';
+                                isProcessing = false;
+                            }, 1000);
+                        }, 500);
+                    } else {
+                        progressBar.style.width = `${progress}%`;
+                        progressText.textContent = `Converting to MP3... ${Math.round(progress)}%`;
+                    }
+                }, 200);
+            }
+            
+            // Helper functions
+            function isValidYouTubeUrl(url) {
+                // Basic YouTube URL validation
+                const patterns = [
+                    /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.?be)\/.+$/,
+                    /^(https?:\/\/)?(www\.)?youtube\.com\/watch\?v=[\w-]{11}/,
+                    /^(https?:\/\/)?(www\.)?youtu\.be\/[\w-]{11}/
+                ];
+                
+                return patterns.some(pattern => pattern.test(url));
+            }
+            
+            function extractVideoId(url) {
+                // Extract YouTube video ID from URL
+                const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+                const match = url.match(regExp);
+                return (match && match[7].length === 11) ? match[7] : null;
+            }
+            
+            function showNotification(message, type = "info") {
+                notificationText.textContent = message;
+                
+                // Set color based on type
+                if (type === "error") {
+                    notification.style.background = "#f44336";
+                } else if (type === "success") {
+                    notification.style.background = "#4CAF50";
+                } else {
+                    notification.style.background = "#2196F3";
+                }
+                
+                // Show notification
+                notification.style.display = 'flex';
+                
+                // Hide after 3 seconds
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
